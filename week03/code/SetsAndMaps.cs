@@ -22,17 +22,15 @@ public static class SetsAndMaps
     public static string[] FindPairs(string[] words)
     {
         // TODO Problem 1 - ADD YOUR CODE HERE
-        HashSet<string> seen = new();
+        HashSet<(char, char)> seen = new();
         List<string> pairs = new();
 
         foreach (string word in words)
         {
-            string reverseWord = $"{word[1]}{word[0]}";
-
-            if (seen.Contains(reverseWord))
-                pairs.Add($"{reverseWord} & {word}");
+            if (seen.Contains((word[1], word[0])))
+                pairs.Add($"{word[1]}{word[0]} & {word}");
             else
-                seen.Add(word);
+                seen.Add((word[0], word[1]));
         }
 
         return pairs.ToArray();
