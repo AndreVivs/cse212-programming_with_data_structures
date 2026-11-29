@@ -22,7 +22,20 @@ public static class SetsAndMaps
     public static string[] FindPairs(string[] words)
     {
         // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        HashSet<string> seen = new();
+        List<string> pairs = new();
+
+        foreach (string word in words)
+        {
+            string reverseWord = $"{word[1]}{word[0]}";
+
+            if (seen.Contains(reverseWord))
+                pairs.Add($"{reverseWord} & {word}");
+            else
+                seen.Add(word);
+        }
+
+        return pairs.ToArray();
     }
 
     /// <summary>
@@ -43,6 +56,12 @@ public static class SetsAndMaps
         {
             var fields = line.Split(",");
             // TODO Problem 2 - ADD YOUR CODE HERE
+            var degree = fields[3];
+
+            if (degrees.ContainsKey(degree))
+                degrees[degree]++;
+            else
+                degrees.Add(degree, 1);
         }
 
         return degrees;
@@ -67,8 +86,50 @@ public static class SetsAndMaps
     public static bool IsAnagram(string word1, string word2)
     {
         // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        word1 = word1.Replace(" ", "").ToLower();
+        word2 = word2.Replace(" ", "").ToLower();
+
+        if (word1.Length != word2.Length)
+            return false;
+
+        var letterCount = new Dictionary<char, int>();
+
+        // Count letters in word1
+        foreach (char letter in word1)
+        {
+            if (letterCount.ContainsKey(letter))
+                letterCount[letter]++;
+            else
+                letterCount.Add(letter, 1);
+        }
+
+        // Subtract letters in word2
+        foreach (char letter in word2)
+        {
+            if (letterCount.ContainsKey(letter))
+                letterCount[letter]--;
+            else
+                letterCount.Add(letter, -1);
+        }
+
+        // Verify all frequencies
+        foreach (int value in letterCount.Values)
+        {
+            if (value != 0)
+                return false;
+        }
+
+        return true;
     }
+
+    /// My favorite part of this assignment was the IsAnagram function.
+    /// I realized that we can use multiple foreach loops while working with the same dictionary.
+    /// Instead of using nested loops, we can divide a complex problem into smaller, manageable steps.
+    /// I learned how to use a dictionary to store and update character frequencies.
+    /// By incrementing and decrementing values, we can efficiently compare two strings.
+    /// I also understood the importance of cleaning and normalizing data before processing it.
+    /// Using multiple consecutive loops does not necessarily increase the overall time complexity.
+    /// This exercise helped me understand how to simplify large amounts of information and solve problems more efficiently.
 
     /// <summary>
     /// This function will read JSON (Javascript Object Notation) data from the 
@@ -101,6 +162,19 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+
+        if (featureCollection != null && featureCollection.Features != null)
+        {
+            var dailySummary = new List<string>();
+            foreach (var feature in featureCollection.Features)
+            {
+                if (feature.Properties != null)
+                {
+                    dailySummary.Add($"{feature.Properties.Place} - Mag {feature.Properties.Mag}");
+                }
+            }
+            return dailySummary.ToArray();
+        }
+        return Array.Empty<string>();
     }
 }
